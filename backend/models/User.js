@@ -5,9 +5,11 @@ const userSchema = new mongoose.Schema({
   lastName: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  role: { type: String, enum: ["student", "professor"], required: true },
+  role: { type: String, enum: ["student", "professor","admin"], required: true },
   studentId: { type: String },
   department: { type: String },
+  assignedStudents: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+  attendance: {type:Number, default:0},
   resetPasswordOTP: { type: String },
   resetPasswordExpires: { type: Date }
 });

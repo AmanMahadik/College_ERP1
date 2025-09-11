@@ -35,26 +35,31 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password, captchaAnswer, captchaToken) => {
-    try {
-      console.log('Attempting login with:', { email, captchaAnswer, captchaToken });
-      const response = await loginUser(email, password, captchaAnswer, captchaToken);
-      console.log('Login response:', response);
-      const { token, user: userData } = response.data;
-      
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(userData));
-      setUser(userData);
-      
-      console.log('Login successful, user set:', userData);
-      return { success: true };
-    } catch (error) {
-      console.error('Login error:', error);
-      return { 
-        success: false, 
-        error: error.response?.data?.error || 'Login failed' 
-      };
-    }
-  };
+  try {
+    console.log('Attempting login with:', { email, captchaAnswer, captchaToken });
+    const response = await loginUser(email, password, captchaAnswer, captchaToken);
+    console.log('Login response:', response);
+
+    const { token, user: userData } = response.data;
+
+    // Store token and user in localStorage
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(userData));
+
+    // ✅ Updated lines: include token in user object
+    setUser({ ...userData, token: token });
+    console.log("User set after login:", { ...userData, token: token });
+
+    return { success: true };
+  } catch (error) {
+    console.error('Login error:', error);
+    return { 
+      success: false, 
+      error: error.response?.data?.error || 'Login failed' 
+    };
+  }
+};
+
 
   const register = async (userData, captchaAnswer, captchaToken) => {
     try {
