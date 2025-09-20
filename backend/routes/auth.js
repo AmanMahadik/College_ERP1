@@ -140,7 +140,7 @@ router.get("/me", async (req, res) => {
         if (!token) return res.status(401).json({ message: "Token required" });
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const user = await User.findById(decoded.id).select("-password");
+        const user = await User.findById(decoded.id).select("-password").populate("mentor", "firstName lastName email department");
         if (!user) return res.status(404).json({ message: "User not found" });
 
         res.json({
@@ -151,7 +151,14 @@ router.get("/me", async (req, res) => {
             role: user.role,
             studentId: user.studentId || "N/A",
             department: user.department || "N/A",
-            attendance: user.attendance || 0
+            attendance: user.attendance || 0,
+             mentor: user.mentor ? {
+        id: user.mentor._id,
+        firstName: user.mentor.firstName,
+        lastName: user.mentor.lastName,
+        email: user.mentor.email,
+        department: user.mentor.department
+             }:null
         });
     } catch (err) {
         console.error(err);

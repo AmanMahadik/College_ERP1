@@ -9,9 +9,11 @@ const userSchema = new mongoose.Schema({
   studentId: { type: String },
   department: { type: String },
   assignedStudents: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+  mentor: {type:mongoose.Schema.Types.ObjectId,ref:"User",default:null},
   attendance: {type:Number, default:0},
   resetPasswordOTP: { type: String },
   resetPasswordExpires: { type: Date }
+  
 });
 
 module.exports = mongoose.model("User", userSchema);

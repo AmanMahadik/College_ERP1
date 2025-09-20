@@ -16,7 +16,7 @@ const storage = multer.diskStorage({
   filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname)),
 });
 
-const upload = multer({ storage }).single("proof")
+const upload = multer({ storage }).single("proof");
 
 router.post('/submit-proof', upload, async (req, res) => {
   try {

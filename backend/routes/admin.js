@@ -16,7 +16,7 @@ router.get("/students/low-attendance", async (req, res) => {
 // ✅ 2. Get all faculty (professors)
 router.get("/faculty", async (req, res) => {
   try {
-    const faculty = await User.find({ role: "professor" });
+    const faculty = await User.find({ role: "professor" }).populate("assignedStudents", "firstName lastName email attendance");
     res.json(faculty);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -35,6 +35,12 @@ router.post("/students/assign-mentor", async (req, res) => {
     await User.updateMany(
       { _id: { $in: studentIds } },
       { $set: { mentor } }
+    );
+    await User.findByIdAndUpdate(
+      mentor,
+      {$addToSet: {assignedStudents: {$each:studentIds}}},
+      { new: true }
+      
     );
     res.json({ message: "Mentor assigned successfully" });
   } catch (err) {
