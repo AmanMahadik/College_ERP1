@@ -205,6 +205,25 @@ const Faculty = () => {
                               <p className="text-gray-600 font-semibold text-sm">Attendance</p>
                               <p className="text-red-600 font-bold">{student.attendance}%</p>
                             </div>
+                             {student.attendanceProofs?.length > 0 && (
+                              <div className="md:col-span-2">
+                                <h4 className="font-semibold text-sm">Submitted Proofs:</h4>
+                                <ul className="list-disc pl-5 text-sm text-gray-700">
+                             {student.attendanceProofs.map((proof) => (
+                                 <li key={proof._id}>
+                                 <a
+                                 href={proof.proofPath}
+                                 target="_blank"
+                                 rel="noopener noreferrer"
+                                className="text-blue-600 underline"
+                                 >
+                                {proof.reason} ({new Date(proof.submittedAt).toLocaleDateString()})
+                                  </a>
+                                  </li>
+                                   ))}
+                                  </ul>
+                              </div>
+                             )}
                             <div className="md:col-span-2">
                               <button className="bg-blue-600 text-white py-1 px-3 rounded text-sm hover:bg-blue-700">
                                 Contact Student

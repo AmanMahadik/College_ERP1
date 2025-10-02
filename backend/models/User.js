@@ -12,7 +12,8 @@ const userSchema = new mongoose.Schema({
   mentor: {type:mongoose.Schema.Types.ObjectId,ref:"User",default:null},
   attendance: {type:Number, default:0},
   resetPasswordOTP: { type: String },
-  resetPasswordExpires: { type: Date }
+  resetPasswordExpires: { type: Date },
+  attendanceProofs: [{ type: mongoose.Schema.Types.ObjectId, ref: "AttendanceProof" }]
   
 });
 

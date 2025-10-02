@@ -6,7 +6,7 @@ const Proof = require('../models/Proof');
 
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, '../uploads'); // better outside routes
+const uploadDir = path.join(__dirname, '../uploads'); 
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir);
 }
