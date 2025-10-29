@@ -133,7 +133,15 @@ const Admin = () => {
       prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
     );
   };
-
+const getMentorNameById = (mentorId) => {
+  if (!mentorId) return "Not Assigned";
+  
+  // Find the faculty object using the mentor ID
+  const mentor = faculty.find(f => f._id === mentorId);
+  
+  // Return the full name, or the ID as a fallback if not found
+  return mentor ? `${mentor.firstName} ${mentor.lastName}` : "Error: ID not found";
+};
   // Remove faculty
   const removeFaculty = async (id) => {
     try {
@@ -342,7 +350,7 @@ const Admin = () => {
                         </p>
                         <p className="text-sm text-gray-600">
                           Attendance: {student.attendance}% | Mentor:{" "}
-                          {student.mentor || "Not Assigned"}
+                          {getMentorNameById(student.mentor)|| "Not Assigned"}
                         </p>
                       </div>
                     ))}
@@ -437,7 +445,7 @@ const Admin = () => {
                               {s.attendance}%
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                              {s.mentor || "None"}
+                              {getMentorNameById(s.mentor) || "None"}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                               <button

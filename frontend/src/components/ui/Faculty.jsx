@@ -212,7 +212,7 @@ const Faculty = () => {
                              {student.attendanceProofs.map((proof) => (
                                  <li key={proof._id}>
                                  <a
-                                 href={proof.proofPath}
+                                href={`${import.meta.env.VITE_API_URL}/uploads/${proof.proofPath}`}
                                  target="_blank"
                                  rel="noopener noreferrer"
                                 className="text-blue-600 underline"

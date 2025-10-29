@@ -35,7 +35,7 @@ app.use('/api', adminRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/faculty', facultyRoutes);
 app.use('/api/attendance/submit-proof', submitFormRoute);
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use("/api/uploads", express.static(path.join(__dirname, "uploads")));
 // Test route
 app.get("/", (req, res) => {
   res.send("College ERP Backend is running 🚀");
