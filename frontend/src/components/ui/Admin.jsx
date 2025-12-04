@@ -16,7 +16,9 @@ const Admin = () => {
   const [submissions, setSubmissions] = useState([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(true);
   const [activeTab, setActiveTab] = useState("dashboard");
-
+  const [defaulters, setDefaulters] = useState([]);
+  const [cleared, setCleared] = useState([]);
+  const [activeStudentTab, setActiveStudentTab] = useState("defaulters");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -35,6 +37,11 @@ const Admin = () => {
         );
 
         setStudents(studentRes.data);
+        const defaultersList = studentRes.data.filter((s) => s.attendance < 75);
+        const clearedList = studentRes.data.filter((s) => s.attendance >= 75);
+
+        setDefaulters(defaultersList);
+        setCleared(clearedList);
         setFaculty(facultyRes.data);
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -43,7 +50,7 @@ const Admin = () => {
     fetchData();
   }, [token]);
 
-  // Fetch attendance submissions
+  
    useEffect(() => {
     const fetchSubmissions = async () => {
       try {
@@ -53,7 +60,6 @@ const Admin = () => {
           { headers: { Authorization: `Bearer ${jwtToken}` } }
         );
 
-        // Get latest submission per student
         const latestSubmissions = res.data.reduce((acc, current) => {
           const existing = acc.find(item => item.studentId === current.studentId);
           if (!existing || new Date(current.submittedAt) > new Date(existing.submittedAt)) {
@@ -73,7 +79,6 @@ const Admin = () => {
     fetchSubmissions();
   }, [user]);
 
-  // Delete all previous submissions for a student
   const deletePreviousSubmissions = async (studentId) => {
     try {
       await axios.delete(
@@ -84,7 +89,34 @@ const Admin = () => {
       console.error("Error deleting previous submissions:", err);
     }
   };
-  // Assign mentor
+  const downloadDefaulterCSV = () => {
+  if (defaulters.length === 0) {
+    alert("No defaulter students to download.");
+    return;
+  }
+//csv file download
+  const csvRows = [
+    ["First Name", "Last Name", "Attendance", "Mentor"],
+    ...defaulters.map((s) => [
+      s.firstName,
+      s.lastName,
+      `${s.attendance}%`,
+      getMentorNameById(s.mentor),
+    ]),
+  ];
+
+  const csvContent =
+    "data:text/csv;charset=utf-8," +
+    csvRows.map((e) => e.join(",")).join("\n");
+
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "defaulter_students.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
   const assignMentor = async () => {
     if (!selectedMentor || selectedStudents.length === 0) {
       alert("Select a mentor and at least one student.");
@@ -101,7 +133,7 @@ const Admin = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // Refresh students and faculty
+    
       const studentRes = await axios.get(
         `${import.meta.env.VITE_API_URL}/students/low-attendance`,
         {
@@ -127,7 +159,7 @@ const Admin = () => {
     }
   };
 
-  // Toggle student selection
+  
   const toggleStudentSelection = (id) => {
     setSelectedStudents((prev) =>
       prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
@@ -136,13 +168,13 @@ const Admin = () => {
 const getMentorNameById = (mentorId) => {
   if (!mentorId) return "Not Assigned";
   
-  // Find the faculty object using the mentor ID
+  
   const mentor = faculty.find(f => f._id === mentorId);
   
-  // Return the full name, or the ID as a fallback if not found
+  
   return mentor ? `${mentor.firstName} ${mentor.lastName}` : "Error: ID not found";
 };
-  // Remove faculty
+  
   const removeFaculty = async (id) => {
     try {
       await axios.delete(`${import.meta.env.VITE_API_URL}/faculty/${id}`, {
@@ -154,7 +186,7 @@ const getMentorNameById = (mentorId) => {
     }
   };
 
-  // Add new faculty
+  
   const addFaculty = async () => {
     if (!newMentor.trim()) {
       alert("Enter mentor name.");
@@ -174,7 +206,7 @@ const getMentorNameById = (mentorId) => {
     }
   };
 
-  // Remove student
+
   const removeStudent = async (id) => {
     try {
       await axios.delete(`${import.meta.env.VITE_API_URL}/students/${id}`, {
@@ -419,50 +451,103 @@ const getMentorNameById = (mentorId) => {
               </div>
             )}
 
-            {activeTab === "students" && (
-              <div>
-                <h2 className="text-xl font-bold text-blue-800 mb-6">Student Management</h2>
-                
-                <div className="bg-white border border-gray-200 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Low Attendance Students</h3>
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Attendance</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mentor</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
-                        {students.map((s) => (
-                          <tr key={s._id}>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                              {s.firstName} {s.lastName}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                              {s.attendance}%
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                              {getMentorNameById(s.mentor) || "None"}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm">
-                              <button
-                                onClick={() => removeStudent(s._id)}
-                                className="text-red-600 hover:text-red-900"
-                              >
-                                Remove
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
+           {activeTab === "students" && (
+  <div>
+    <h2 className="text-xl font-bold text-blue-800 mb-6">Student Management</h2>
+
+    {/* Student Sub-tabs */}
+    <div className="flex border-b mb-4">
+      <button
+        className={`py-2 px-4 font-medium text-sm ${
+          activeStudentTab === "defaulters"
+            ? "text-red-700 border-b-2 border-red-700"
+            : "text-gray-600"
+        }`}
+        onClick={() => setActiveStudentTab("defaulters")}
+      >
+        Defaulter Students
+      </button>
+      <button
+        className={`py-2 px-4 font-medium text-sm ${
+          activeStudentTab === "cleared"
+            ? "text-green-700 border-b-2 border-green-700"
+            : "text-gray-600"
+        }`}
+        onClick={() => setActiveStudentTab("cleared")}
+      >
+        Cleared Students
+      </button>
+    </div>
+
+    {/* CSV Download for Defaulters */}
+    {activeStudentTab === "defaulters" && (
+      <div className="flex justify-end mb-4">
+        <button
+          onClick={downloadDefaulterCSV}
+          className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm"
+        >
+          Download Defaulter CSV
+        </button>
+      </div>
+    )}
+
+    {/* Student Lists */}
+    <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Name
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Attendance
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Mentor
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {(activeStudentTab === "defaulters" ? defaulters : cleared).map(
+              (s) => (
+                <tr key={s._id}>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                    {s.firstName} {s.lastName}
+                  </td>
+                  <td
+                    className={`px-6 py-4 whitespace-nowrap text-sm font-semibold ${
+                      s.attendance < 75
+                        ? "text-red-600"
+                        : "text-green-600"
+                    }`}
+                  >
+                    {s.attendance}%
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                    {getMentorNameById(s.mentor) || "None"}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <button
+                      onClick={() => removeStudent(s._id)}
+                      className="text-red-600 hover:text-red-900"
+                    >
+                      Remove
+                    </button>
+                  </td>
+                </tr>
+              )
             )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+)}
+
 
             {activeTab === "submissions" && (
               <div>
